@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Noki &amp; Enliv Infrastructure Map</title>
+<style>
+  :root{
+    --ink:#16201c;
+    --paper:#f6f3ea;
+    --line:#d8d2c0;
+    --moss:#2f5d4f;
+    --moss-dark:#1d3c33;
+    --copper:#b5623a;
+    --gold:#c79a3f;
+    --mono:'JetBrains Mono','SFMono-Regular',Consolas,monospace;
+    --serif:'Source Serif 4','Iowan Old Style',Georgia,serif;
+    --sans:'Inter','Helvetica Neue',Arial,sans-serif;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    background:var(--paper);
+    color:var(--ink);
+    font-family:var(--sans);
+    line-height:1.5;
+  }
+  .wrap{max-width:1080px;margin:0 auto;padding:48px 28px 100px;}
+
+  /* HERO */
+  .hero{
+    border-bottom:3px solid var(--moss-dark);
+    padding-bottom:28px;
+    margin-bottom:36px;
+    position:relative;
+  }
+  .eyebrow{
+    font-family:var(--mono);
+    font-size:12px;
+    letter-spacing:.12em;
+    text-transform:uppercase;
+    color:var(--copper);
+    margin-bottom:10px;
+  }
+  h1{
+    font-family:var(--serif);
+    font-size:46px;
+    margin:0 0 10px;
+    font-weight:600;
+    letter-spacing:-0.01em;
+    color:var(--moss-dark);
+  }
+  .sub{font-size:16px;color:#56564a;max-width:640px;}
+  .meta-row{
+    display:flex;gap:24px;flex-wrap:wrap;margin-top:18px;
+    font-family:var(--mono);font-size:12.5px;color:#6b6b5e;
+  }
+  .meta-row b{color:var(--ink);}
+
+  /* NAV */
+  nav{
+    display:flex;gap:6px;flex-wrap:wrap;
+    margin-bottom:40px;
+    position:sticky;top:0;background:var(--paper);
+    padding:12px 0;z-index:10;border-bottom:1px solid var(--line);
+  }
+  nav a{
+    font-family:var(--mono);font-size:12px;text-transform:uppercase;letter-spacing:.06em;
+    color:var(--moss-dark);text-decoration:none;
+    padding:7px 12px;border:1px solid var(--line);border-radius:3px;
+    background:#fff;transition:all .15s ease;
+  }
+  nav a:hover{border-color:var(--moss);background:var(--moss);color:#fff;}
+
+  section{margin-bottom:54px;}
+  h2{
+    font-family:var(--serif);font-size:26px;color:var(--moss-dark);
+    border-left:4px solid var(--copper);padding-left:14px;margin:0 0 6px;
+  }
+  .h2-note{color:#737365;font-size:13.5px;margin:0 0 20px 18px;}
+
+  /* SEARCH */
+  .search-box{margin-bottom:22px;}
+  .search-box input{
+    width:100%;padding:12px 16px;font-size:14px;font-family:var(--mono);
+    border:1.5px solid var(--moss-dark);border-radius:4px;background:#fff;color:var(--ink);
+  }
+  .search-box input:focus{outline:2px solid var(--gold);outline-offset:1px;}
+  .count-pill{
+    display:inline-block;margin-top:8px;font-family:var(--mono);font-size:11.5px;
+    color:#6b6b5e;
+  }
+
+  /* GROUPS / TREE */
+  .group{
+    border:1px solid var(--line);
+    border-radius:6px;
+    margin-bottom:14px;
+    background:#fff;
+    overflow:hidden;
+  }
+  .group-head{
+    display:flex;align-items:center;justify-content:space-between;
+    padding:13px 18px;cursor:pointer;background:#fbf9f3;
+    border-bottom:1px solid var(--line);
+    user-select:none;
+  }
+  .group-head:hover{background:#f2ecd9;}
+  .group-title{
+    font-family:var(--mono);font-weight:700;font-size:13.5px;
+    color:var(--moss-dark);letter-spacing:.02em;
+    display:flex;align-items:center;gap:10px;
+  }
+  .group-title .tag{
+    font-size:10px;background:var(--moss);color:#fff;padding:2px 7px;
+    border-radius:10px;font-weight:600;letter-spacing:.04em;
+  }
+  .group-count{font-family:var(--mono);font-size:11.5px;color:#8a8a78;}
+  .chevron{transition:transform .2s ease;color:var(--copper);font-size:14px;}
+  .group.open .chevron{transform:rotate(90deg);}
+  .repo-list{max-height:0;overflow:hidden;transition:max-height .25s ease;}
+  .group.open .repo-list{max-height:600px;}
+  .repo-row{
+    display:flex;align-items:center;justify-content:space-between;
+    padding:11px 18px 11px 34px;border-top:1px solid #efece0;
+    font-size:14px;
+  }
+  .repo-row:first-child{border-top:none;}
+  .repo-name{font-family:var(--mono);font-size:13.5px;color:var(--ink);}
+  .repo-name::before{content:"› ";color:var(--copper);}
+  .repo-actions a{
+    font-family:var(--mono);font-size:11.5px;color:var(--moss-dark);
+    text-decoration:none;border-bottom:1px solid var(--moss);margin-left:14px;
+  }
+  .repo-actions a:hover{color:var(--copper);border-color:var(--copper);}
+  .copy-btn{
+    background:none;border:1px solid var(--line);border-radius:3px;
+    font-family:var(--mono);font-size:11px;padding:3px 8px;cursor:pointer;color:#6b6b5e;
+  }
+  .copy-btn:hover{border-color:var(--moss);color:var(--moss-dark);}
+  .copy-btn.copied{background:var(--moss);color:#fff;border-color:var(--moss);}
+
+  /* CLOUD RUN TABLES */
+  .project-card{
+    border:1px solid var(--line);border-radius:6px;background:#fff;
+    margin-bottom:24px;overflow:hidden;
+  }
+  .project-bar{
+    background:var(--moss-dark);color:#f3efe2;padding:14px 20px;
+    display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;
+  }
+  .project-bar .pid{font-family:var(--mono);font-size:13px;}
+  .project-bar .plabel{font-family:var(--serif);font-size:18px;}
+  table{width:100%;border-collapse:collapse;font-size:13px;}
+  thead th{
+    text-align:left;font-family:var(--mono);font-size:11px;text-transform:uppercase;
+    letter-spacing:.04em;color:#7a7a6a;padding:10px 16px;border-bottom:2px solid var(--line);
+    background:#fbf9f3;
+  }
+  tbody td{padding:11px 16px;border-bottom:1px solid #efece0;vertical-align:top;}
+  tbody tr:hover{background:#faf7ee;}
+  .svc{font-family:var(--mono);font-weight:600;color:var(--moss-dark);}
+  .badge{
+    display:inline-block;font-size:10.5px;font-family:var(--mono);padding:2px 8px;
+    border-radius:10px;font-weight:600;
+  }
+  .badge.public{background:#fce8df;color:var(--copper);}
+  .badge.green{background:#dfeee6;color:var(--moss-dark);}
+  .badge.amber{background:#f7ecd3;color:#8a6a1f;}
+  .reco{font-style:italic;color:#8a8a78;}
+
+  /* LINKS PANEL */
+  .resource-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+  @media(max-width:640px){.resource-grid{grid-template-columns:1fr;}}
+  .res-card{
+    border:1px solid var(--line);border-radius:6px;padding:18px;background:#fff;
+    display:flex;flex-direction:column;gap:8px;
+  }
+  .res-card .label{font-family:var(--mono);font-size:11px;text-transform:uppercase;color:var(--copper);letter-spacing:.06em;}
+  .res-card .title{font-family:var(--serif);font-size:17px;color:var(--moss-dark);}
+  .res-card a.btn{
+    align-self:flex-start;margin-top:6px;font-family:var(--mono);font-size:12px;
+    color:#fff;background:var(--moss);padding:7px 14px;border-radius:3px;text-decoration:none;
+  }
+  .res-card a.btn:hover{background:var(--moss-dark);}
+
+  footer{
+    border-top:1px solid var(--line);margin-top:60px;padding-top:18px;
+    font-family:var(--mono);font-size:11.5px;color:#8a8a78;
+    display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;
+  }
+
+  ::selection{background:var(--gold);color:var(--ink);}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="hero">
+    <div class="eyebrow">Internal Reference · ThinkHat Software</div>
+    <h1>Noki &amp; Enliv Infrastructure Map</h1>
+    <p class="sub">Every Bitbucket repository grouped by product line, plus the live Cloud Run services across both GCP projects. Click a group to expand it, or search to jump straight to a repo.</p>
+    <div class="meta-row">
+      <span><b>19</b> repositories</span>
+      <span><b>2</b> GCP projects</span>
+      <span><b>5</b> Cloud Run services tracked</span>
+      <span>Workspace: <b>netrovert_thinkhat</b></span>
+    </div>
+  </div>
+
+  <nav>
+    <a href="#repos">Repositories</a>
+    <a href="#enliv">enliv-342806</a>
+    <a href="#winter">winter-439311</a>
+    <a href="#resources">Resources</a>
+  </nav>
+
+  <section id="repos">
+    <h2>Bitbucket — Noki Workspace</h2>
+    <p class="h2-note">19 repos across 9 product groupings. Default clone user: <code>freddie.manna</code></p>
+
+    <div class="search-box">
+      <input id="repoSearch" type="text" placeholder="Search repos, e.g. &quot;voice&quot;, &quot;mobile&quot;, &quot;ehr&quot;…" oninput="filterRepos()">
+      <div class="count-pill" id="repoCount"></div>
+    </div>
+
+    <div id="groups"></div>
+  </section>
+
+  <section id="enliv">
+    <h2>Cloud Run — enliv-342806</h2>
+    <p class="h2-note">Primary production GCP project. Full Cloud Run, Artifact Registry, and DB inventory lives in the linked sheet below — this project hosts the bulk of the live Noki/MDIP/SAMARAS workloads.</p>
+    <div class="project-card">
+      <div class="project-bar">
+        <span class="plabel">enliv-342806</span>
+        <span class="pid">Region focus: us-east4 · Healthcare AI workloads</span>
+      </div>
+      <div style="padding:20px;font-size:13.5px;color:#56564a;">
+        Cloud Run services, Artifact Registry images, and database inventory for this project are maintained in the master tracking sheet rather than duplicated here, since it updates frequently. Jump to it in <a href="#resources" style="color:var(--moss-dark);">Resources</a> below.
+      </div>
+    </div>
+  </section>
+
+  <section id="winter">
+    <h2>Cloud Run — winter-439311</h2>
+    <p class="h2-note">noki-ehr-bridge deployments — stage, prod, and test environments.</p>
+    <div class="project-card">
+      <div class="project-bar">
+        <span class="plabel">winter-439311</span>
+        <span class="pid">Region: us-central1</span>
+      </div>
+      <table>
+        <thead>
+          <tr><th>Service</th><th>Type</th><th>Req/sec</th><th>Auth</th><th>Ingress</th><th>Last Deployed</th><th>Deployed By</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="svc">noki-ehr-bridge-svc</td>
+            <td>Container</td>
+            <td>0</td>
+            <td><span class="badge public">Public access</span></td>
+            <td><span class="badge amber">Internal + LB</span></td>
+            <td>8 Jul 2025</td>
+            <td>Default compute SA</td>
+          </tr>
+          <tr>
+            <td class="svc">noki-ehr-bridge-svc-prod</td>
+            <td>Container</td>
+            <td>0</td>
+            <td><span class="badge public">Public access</span></td>
+            <td><span class="badge green">All</span></td>
+            <td>7 Jun 2025</td>
+            <td>freddie.manna@thinkhat.ai</td>
+          </tr>
+          <tr>
+            <td class="svc">noki-ehr-bridge-svc-test</td>
+            <td>Container</td>
+            <td>0</td>
+            <td><span class="badge public">Public access</span></td>
+            <td><span class="badge green">All</span></td>
+            <td>27 May 2025</td>
+            <td>freddie.manna@thinkhat.ai</td>
+          </tr>
+        </tbody>
+      </table>
+      <div style="padding:14px 20px;font-size:12.5px;" class="reco">
+        Note: all three services show 0 req/sec and public-access auth — worth a pass to confirm the unprefixed "-svc" instance is still needed alongside prod/test, and to consider IAM auth instead of public access if not load-balancer-fronted.
+      </div>
+    </div>
+  </section>
+
+  <section id="resources">
+    <h2>Linked Resources</h2>
+    <div class="resource-grid">
+      <div class="res-card">
+        <span class="label">Master Tracker</span>
+        <span class="title">enliv-342806 — Cloud Run, Artifact Registry &amp; DB Sheet</span>
+        <span style="font-size:13px;color:#56564a;">Full inventory of services, images, and databases for the primary project.</span>
+        <a class="btn" href="https://docs.google.com/spreadsheets/d/1khw8wIQigRSDRSY9iuRqnrruY1MIceMKTyCJb8mcIxA/edit?usp=sharing" target="_blank">Open Sheet →</a>
+      </div>
+      <div class="res-card">
+        <span class="label">Bitbucket Workspace</span>
+        <span class="title">netrovert_thinkhat</span>
+        <span style="font-size:13px;color:#56564a;">Home of all 19 repos listed above.</span>
+        <a class="btn" href="https://bitbucket.org/netrovert_thinkhat/workspace/repositories/" target="_blank">Open Workspace →</a>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <span>Generated for internal use · ThinkHat Software Pvt Ltd</span>
+    <span id="genDate"></span>
+  </footer>
+</div>
+
+<script>
+const data = [
+  { tag:"Noki", title:"Noki — Core", repos:[
+    {n:"noki-lite"},
+    {n:"noki-fe"},
+    {n:"noki-voice-layer"},
+    {n:"noki-pms-mock"},
+    {n:"noki-usecases"},
+  ]},
+  { tag:"Admin", title:"noki_admin Project", repos:[
+    {n:"noki-admin-activity-log-api-service"},
+  ]},
+  { tag:"BE", title:"Noki BE", repos:[
+    {n:"noki-api-service"},
+    {n:"noki-ehr-bridge"},
+    {n:"proxy-sync-noki"},
+  ]},
+  { tag:"AI", title:"Noki Intelligence Agent", repos:[
+    {n:"noki-agent"},
+    {n:"noki-chatbot"},
+    {n:"noki-admin-fe"},
+  ]},
+  { tag:"Lite", title:"noki-lite", repos:[
+    {n:"noki-lite-backend"},
+  ]},
+  { tag:"Voice", title:"noki-voice-agent", repos:[
+    {n:"noki-voice-copilot"},
+    {n:"noki-voice-copilot-lite"},
+  ]},
+  { tag:"Enliv", title:"Enliv", repos:[
+    {n:"noki-zoom-stt-function"},
+  ]},
+  { tag:"VIM", title:"VIM", repos:[
+    {n:"vim-noki-fe"},
+    {n:"vim_be_service"},
+  ]},
+  { tag:"Mobile", title:"Mobile", repos:[
+    {n:"noki-mobile"},
+    {n:"hey-noki-android"},
+  ]},
+];
+
+const BASE = "https://freddie.manna@bitbucket.org/netrovert_thinkhat/";
+const cloneCmd = n => `git clone ${BASE}${n}.git`;
+
+function render(filterText){
+  const container = document.getElementById('groups');
+  container.innerHTML = '';
+  let totalShown = 0, totalRepos = 0;
+  const ft = (filterText||'').toLowerCase().trim();
+
+  data.forEach((grp, gi) => {
+    const matches = grp.repos.filter(r => r.n.toLowerCase().includes(ft) || grp.title.toLowerCase().includes(ft));
+    totalRepos += grp.repos.length;
+    if (ft && matches.length === 0) return;
+    totalShown += matches.length;
+
+    const groupEl = document.createElement('div');
+    groupEl.className = 'group' + (ft ? ' open' : '');
+    groupEl.innerHTML = `
+      <div class="group-head" onclick="this.parentElement.classList.toggle('open')">
+        <div class="group-title"><span class="chevron">▸</span> ${grp.title} <span class="tag">${grp.tag}</span></div>
+        <div class="group-count">${matches.length} of ${grp.repos.length} repo${grp.repos.length>1?'s':''}</div>
+      </div>
+      <div class="repo-list">
+        ${(ft ? matches : grp.repos).map(r => `
+          <div class="repo-row">
+            <span class="repo-name">${r.n}</span>
+            <span class="repo-actions">
+              <button class="copy-btn" onclick="copyClone(this, '${r.n}')">copy clone</button>
+              <a href="https://bitbucket.org/netrovert_thinkhat/${r.n}" target="_blank">open ↗</a>
+            </span>
+          </div>
+        `).join('')}
+      </div>
+    `;
+    container.appendChild(groupEl);
+  });
+
+  document.getElementById('repoCount').textContent = ft
+    ? `Showing ${totalShown} of ${totalRepos} repos`
+    : `${totalRepos} repos total — click any group to expand`;
+}
+
+function filterRepos(){
+  render(document.getElementById('repoSearch').value);
+}
+
+function copyClone(btn, name){
+  const cmd = cloneCmd(name);
+  navigator.clipboard.writeText(cmd).then(() => {
+    const original = btn.textContent;
+    btn.textContent = 'copied ✓';
+    btn.classList.add('copied');
+    setTimeout(()=>{ btn.textContent = original; btn.classList.remove('copied'); }, 1400);
+  });
+}
+
+document.getElementById('genDate').textContent = 'Last updated ' + new Date().toLocaleDateString('en-US', {year:'numeric', month:'long', day:'numeric'});
+
+render('');
+</script>
+</body>
+</html>
